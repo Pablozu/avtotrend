@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id            Int           @id @default(autoincrement())
+  name          String
+  subcategories Subcategory[]
+}
+
+model Subcategory {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int      @map("category_id")
+  name        String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products    Product[]
+
+  @@index([categoryId])
+  @@map("subcategories")
+}
+
+model Product {
+  id             Int      @id @default(autoincrement())
+  subcategoryId  Int      @map("subcategory_id")
+  name           String
+  description    String
+  price          Int
+  images         String[]
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  subcategory Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+
+  @@index([subcategoryId])
+  @@index([createdAt])
+  @@map("products")
+}
+
+model Order {
+  id             Int      @id @default(autoincrement())
+  telegramUserId BigInt?  @map("telegram_user_id")
+  name           String
+  phone          String
+  comment        String?
+  items          Json
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("orders")
+}
+
